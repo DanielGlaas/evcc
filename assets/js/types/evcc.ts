@@ -535,7 +535,11 @@ export interface ConfigTempSensor extends Entity {
   deviceProduct: string;
 }
 
-export interface ConfigMeter extends Entity {
+export interface ConfigMeter extends Entity<{
+  master?: string;
+  template?: string;
+  usage?: string;
+}> {
   deviceProduct: string;
   deviceTitle?: string;
   deviceIcon?: string;
