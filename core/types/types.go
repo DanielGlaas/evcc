@@ -8,24 +8,26 @@ import (
 
 // Measurement is the device measurements struct
 type Measurement struct {
-	ID            int         `json:"id,omitempty" influxdb:"-"`
-	Name          string      `json:"name,omitempty"`
-	Title         string      `json:"title,omitempty"`
-	Icon          string      `json:"icon,omitempty"`
-	Power         float64     `json:"power"`
-	Energy        *float64    `json:"energy,omitempty"`
-	ReturnEnergy  *float64    `json:"returnEnergy,omitempty"`
-	Powers        []float64   `json:"powers,omitempty"`
-	Currents      []float64   `json:"currents,omitempty"`
-	Voltages      []float64   `json:"voltages,omitempty"`
-	ExcessDCPower float64     `json:"excessdcpower,omitempty"`
-	Capacity      *float64    `json:"capacity,omitempty"`
-	Soc           *float64    `json:"soc,omitempty"`
-	MinSoc        *float64    `json:"minSoc,omitempty"` // battery soc limits
-	MaxSoc        *float64    `json:"maxSoc,omitempty"`
-	Controllable  *bool       `json:"controllable,omitempty"`
-	Modes         []string    `json:"modes,omitempty"`
-	Suggestion    *Suggestion `json:"suggestion,omitempty"`
+	ID                 int         `json:"id,omitempty" influxdb:"-"`
+	Name               string      `json:"name,omitempty"`
+	Title              string      `json:"title,omitempty"`
+	Icon               string      `json:"icon,omitempty"`
+	Power              float64     `json:"power"`
+	Master             string      `json:"master,omitempty"`
+	PowerControlStatus string      `json:"powerControlStatus,omitempty"`
+	Energy             *float64    `json:"energy,omitempty"`
+	ReturnEnergy       *float64    `json:"returnEnergy,omitempty"`
+	Powers             []float64   `json:"powers,omitempty"`
+	Currents           []float64   `json:"currents,omitempty"`
+	Voltages           []float64   `json:"voltages,omitempty"`
+	ExcessDCPower      float64     `json:"excessdcpower,omitempty"`
+	Capacity           *float64    `json:"capacity,omitempty"`
+	Soc                *float64    `json:"soc,omitempty"`
+	MinSoc             *float64    `json:"minSoc,omitempty"` // battery soc limits
+	MaxSoc             *float64    `json:"maxSoc,omitempty"`
+	Controllable       *bool       `json:"controllable,omitempty"`
+	Modes              []string    `json:"modes,omitempty"`
+	Suggestion         *Suggestion `json:"suggestion,omitempty"`
 }
 
 // Suggestion is the optimizer's advisory action for the current slot
