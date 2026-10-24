@@ -369,7 +369,56 @@ func configurableInstance[T any](typ string, conf *config.Config, newFromConf ne
 }
 
 func configureMeters(static []config.Named, names ...string) error {
-	return configureClass(templates.Meter, meter.NewFromConfig, config.Meters(), static, names...)
+	var eg errgroup.Group
+	// Load DB meters before starting goroutines so master references can be validated across both config sources.
+	configurable, err := config.ConfigurationsByClass(templates.Meter)
+	if err != nil {
+		return err
+	}
+	meters := combineBatteryMeterConfigs(static, configurable)
+	if len(references.battery) > 0 {
+		normalizeBatteryMasters(meters, references.battery)
+	}
+
+	for i, cc := range static {
+		if cc.Name == "" {
+			return fmt.Errorf("cannot create meter %d: missing name", i+1)
+		}
+
+		// configure all, if no name refs are given
+		if len(names) > 0 && !slices.Contains(names, cc.Name) {
+			continue
+		}
+
+		if err := nameValid(cc.Name); err != nil {
+			log.WARN.Printf("create meter %d: %v", i+1, err)
+		}
+
+		eg.Go(func() error {
+			return staticInstance("meter", cc, meter.NewFromConfig, config.Meters())
+		})
+	}
+
+	for _, conf := range configurable {
+		eg.Go(func() error {
+			cc := conf.Named()
+
+			// always skip unreferenced db devices
+			if !slices.Contains(names, cc.Name) {
+				return nil
+			}
+
+			return configurableInstance("meter", &conf, meter.NewFromConfig, config.Meters())
+		})
+	}
+
+	if err := eg.Wait(); err != nil {
+		return err
+	}
+	if len(references.battery) > 0 {
+		clearMastersOfUncontrollableBatterySlaves(meters, references.battery)
+	}
+	return nil
 }
 
 // configureClass creates the static devices and the referenced database devices of a class
