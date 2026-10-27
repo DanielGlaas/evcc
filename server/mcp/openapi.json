@@ -4553,6 +4553,31 @@
           "error"
         ]
       },
+      "BatteryConfigWarning": {
+        "description": "Non-fatal battery configuration issue detected during startup.",
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "string"
+          },
+          "master": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "invalidMaster",
+              "masterIsSlave",
+              "unsupportedSlave"
+            ]
+          }
+        },
+        "required": [
+          "device",
+          "master",
+          "reason"
+        ]
+      },
       "AuthProviders": {
         "description": "Status of configured vehicle authentication providers, keyed by provider name.",
         "type": "object",
@@ -4666,11 +4691,12 @@
             "type": "string"
           },
           "powerControlStatus": {
-            "description": "Result of the latest runtime power-control attempt.",
+            "description": "Status of the latest runtime power-control update.",
             "type": "string",
             "enum": [
               "applied",
-              "failed"
+              "failed",
+              "overridden"
             ]
           },
           "soc": {
@@ -5932,6 +5958,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FatalError"
+            }
+          },
+          "batteryConfigWarnings": {
+            "description": "Battery master assignments ignored during setup.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatteryConfigWarning"
             }
           },
           "authProviders": {
