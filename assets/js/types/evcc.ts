@@ -1682,6 +1682,7 @@ export interface BatteryDetail {
   name: string; // Internal name/identifier
   capacity: number; // Battery capacity (kWh)
   planGoals?: { time: string; soc: number }[]; // Vehicle plan goals within the horizon (%), not capped at the limit
+  slaves?: string[]; // Battery names aggregated into this entry
 }
 
 // Single profile summarized into the household demand time series
