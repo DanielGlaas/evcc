@@ -1,12 +1,25 @@
 <template>
 	<div>
 		<div class="legend-row d-flex flex-wrap justify-content-between column-gap-4">
-			<LegendList :legends="legends" />
+			<LegendList
+				:legends="[
+					{
+						label: entry.title,
+						title: entry.tooltipTitle,
+						color: entry.color,
+						value: '',
+						type: 'area',
+					},
+				]"
+			/>
 			<LegendList
 				v-if="goals.length > 1"
 				:legends="laterGoalsLegends"
 				v-tooltip="laterGoalsHint"
 			/>
+		</div>
+		<div v-if="entry.aggregatedWith" class="text-muted small ms-4 mb-2">
+			{{ entry.aggregatedWith }}
 		</div>
 		<div ref="chartEl" class="soc-chart" :class="{ 'soc-chart--labels': showXAxis }"></div>
 	</div>
@@ -37,6 +50,8 @@ export interface SocChartEntry {
 	capacity: number; // kWh
 	color: string;
 	planGoals?: { time: string; soc: number }[];
+	aggregatedWith?: string;
+	tooltipTitle?: string;
 }
 
 export default defineComponent({
@@ -86,7 +101,15 @@ export default defineComponent({
 				.sort((a, b) => a[0] - b[0]);
 		},
 		legends(): Legend[] {
-			return [{ label: this.entry.title, color: this.entry.color, value: "", type: "area" }];
+			return [
+				{
+					label: this.entry.title,
+					title: this.entry.tooltipTitle,
+					color: this.entry.color,
+					value: "",
+					type: "area",
+				},
+			];
 		},
 		laterGoalsLegends(): Legend[] {
 			return [
